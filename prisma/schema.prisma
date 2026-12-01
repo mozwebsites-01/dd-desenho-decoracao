@@ -1,0 +1,267 @@
+// D&D — Desenho & Decoração
+// Desenvolvimento: SQLite (ficheiro local). Produção: altere provider para "postgresql"
+// e DATABASE_URL para uma ligação PostgreSQL (ver README).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  phone        String?
+  passwordHash String
+  role         String     @default("CUSTOMER") // CUSTOMER | EDITOR | ADMIN
+  resetToken   String?    @unique
+  resetExpires DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  orders       Order[]
+  addresses    Address[]
+  favorites    Favorite[]
+}
+
+model Address {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label     String  @default("Casa")
+  province  String
+  city      String
+  neighborhood String
+  street    String
+  reference String?
+  isDefault Boolean @default(false)
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  image       String?
+  sortOrder   Int        @default(0)
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryTree")
+  products    Product[]
+}
+
+model Product {
+  id           String           @id @default(cuid())
+  name         String
+  slug         String           @unique
+  description  String
+  price        Int // meticais, valor inteiro
+  comparePrice Int?
+  stock        Int              @default(0)
+  sku          String?          @unique
+  material     String?
+  color        String?
+  colors       String? // lista separada por vírgulas
+  dimensions   String?
+  featured     Boolean          @default(false)
+  published    Boolean          @default(true)
+  isDemo       Boolean          @default(true)
+  categoryId   String
+  category     Category         @relation(fields: [categoryId], references: [id])
+  images       ProductImage[]
+  variants     ProductVariant[]
+  favorites    Favorite[]
+  orderItems   OrderItem[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  alt       String
+  sortOrder Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  name      String
+  price     Int?
+  stock     Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Favorite {
+  userId    String
+  productId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, productId])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  number         String      @unique
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName   String
+  phone          String
+  email          String
+  province       String
+  city           String
+  neighborhood   String
+  address        String
+  reference      String?
+  deliveryMethod String // DELIVERY | PICKUP
+  paymentMethod  String // MPESA | EMOLA | BANK_TRANSFER | CASH_ON_DELIVERY | WHATSAPP
+  paymentStatus  String      @default("PENDING") // PENDING | AWAITING_CONFIRMATION | PAID | FAILED | REFUNDED
+  paymentRef     String?
+  status         String      @default("PENDING") // PENDING | CONFIRMED | PREPARING | SHIPPED | DELIVERED | CANCELLED
+  notes          String?
+  subtotal       Int
+  deliveryFee    Int
+  discount       Int         @default(0)
+  total          Int
+  couponCode     String?
+  items          OrderItem[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  variant   String?
+  unitPrice Int
+  quantity  Int
+}
+
+model Coupon {
+  id        String    @id @default(cuid())
+  code      String    @unique
+  type      String    @default("PERCENT") // PERCENT | FIXED
+  value     Int
+  minTotal  Int       @default(0)
+  active    Boolean   @default(true)
+  expiresAt DateTime?
+  maxUses   Int?
+  uses      Int       @default(0)
+}
+
+model DeliveryZone {
+  id        String  @id @default(cuid())
+  name      String
+  province  String
+  fee       Int
+  eta       String
+  active    Boolean @default(true)
+  sortOrder Int     @default(0)
+}
+
+model Service {
+  id          String  @id @default(cuid())
+  title       String
+  slug        String  @unique
+  excerpt     String
+  description String
+  benefits    String // uma linha por benefício
+  faqs        String // "Pergunta||Resposta" por linha
+  image       String
+  gallery     String @default("") // URLs separadas por linha
+  sortOrder   Int     @default(0)
+  published   Boolean @default(true)
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  type        String // RESIDENCIAL | COMERCIAL | ESCRITORIOS
+  room        String? // SALAS | QUARTOS | COZINHAS
+  location    String
+  year        String?
+  area        String?
+  excerpt     String
+  concept     String
+  description String
+  cover       String
+  gallery     String // URLs separadas por linha
+  beforeImage String?
+  afterImage  String?
+  isDemo      Boolean  @default(true)
+  featured    Boolean  @default(false)
+  published   Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  category    String
+  excerpt     String
+  content     String // markdown simples: parágrafos e "## " títulos
+  cover       String
+  readMinutes Int      @default(5)
+  published   Boolean  @default(true)
+  publishedAt DateTime @default(now())
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  name      String
+  role      String?
+  quote     String
+  verified  Boolean  @default(false)
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model QuoteRequest {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String
+  email       String
+  service     String
+  propertyType String
+  location    String
+  budget      String?
+  description String
+  attachments String   @default("")
+  status      String   @default("NEW") // NEW | CONTACTED | CLOSED
+  createdAt   DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
