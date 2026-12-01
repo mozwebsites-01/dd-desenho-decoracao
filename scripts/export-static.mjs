@@ -12,7 +12,7 @@ mkdirSync(OUT, { recursive: true });
 
 const sm = await (await fetch(`${ORIGIN}${BASE}/sitemap.xml`)).text();
 const fromSitemap = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname).filter((p) => !p.includes("?"));
-const extra = ["/carrinho", "/checkout", "/favoritos", "/pesquisa", "/conta/entrar", "/conta/registar", "/conta/recuperar"];
+const extra = ["/creditos", "/carrinho", "/checkout", "/favoritos", "/pesquisa", "/conta/entrar", "/conta/registar", "/conta/recuperar"];
 const routes = [...new Set([...fromSitemap.map((p) => p.replace(/^\/dd-desenho-decoracao/, "") || "/"), ...extra])];
 
 const fix = (html) => html

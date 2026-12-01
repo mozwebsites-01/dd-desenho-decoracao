@@ -42,6 +42,7 @@ export function Footer({ settings, categories }: { settings: SiteSettings; categ
             <li><Link href="/legal/privacidade" className="link-u">Política de privacidade</Link></li>
             <li><Link href="/legal/termos" className="link-u">Termos e condições</Link></li>
             <li><Link href="/legal/entregas-e-devolucoes" className="link-u">Entregas e devoluções</Link></li>
+            <li><Link href="/creditos" className="link-u">Créditos de imagens</Link></li>
           </ul>
         </div>
       </div>

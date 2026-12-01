@@ -93,7 +93,7 @@ export default async function AboutPage() {
             </div>
           ))}
         </div>
-        <p className="mt-6 text-xs text-stone">Imagens provisórias, a substituir por fotografias de projetos reais da D&D.</p>
+        <p className="mt-6 text-xs text-stone">Imagens ilustrativas, a substituir por fotografias de projetos reais da D&D.</p>
       </section>
 
       <section className="bg-ink py-24 text-center text-white">

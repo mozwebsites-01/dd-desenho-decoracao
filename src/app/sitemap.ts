@@ -19,6 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...posts.map((p) => ({ url: u(`/blog/${p.slug}`), lastModified: p.publishedAt, priority: 0.6 })),
     ...cats.map((c) => ({ url: u(`/loja?categoria=${c.slug}`), priority: 0.6 })),
     ...products.map((p) => ({ url: u(`/loja/produto/${p.slug}`), lastModified: p.updatedAt, priority: 0.7 })),
-    ...["privacidade", "termos", "entregas-e-devolucoes"].map((s) => ({ url: u(`/legal/${s}`), priority: 0.2 })),
+    ...[...["privacidade", "termos", "entregas-e-devolucoes"].map((s) => `legal/${s}`), "creditos"].map((s) => ({ url: u(`/${s}`), priority: 0.2 })),
   ];
 }
