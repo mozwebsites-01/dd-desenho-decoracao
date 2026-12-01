@@ -19,6 +19,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <Header categories={categories} user={session?.user ? { name: session.user.name, role: session.user.role } : null} />
       <main id="conteudo">{children}</main>
+      {process.env.NEXT_PUBLIC_STATIC_DEMO === "1" && (
+        <p className="fixed bottom-5 left-5 z-40 max-w-[18rem] border border-mist bg-white px-4 py-3 text-[12px] leading-snug text-graphite shadow-sm">
+          Pré-visualização estática. Encomendas, formulários e área de cliente funcionam apenas na versão completa.
+        </p>
+      )}
       <Footer settings={settings} categories={categories} />
       <CartDrawer />
       <WhatsAppButton links={[
